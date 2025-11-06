@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extractor de Imágenes a Excel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+        <h1 class="text-3xl font-bold mb-4">📄 Extractor de Imágenes a Excel</h1>
+        
+        <input 
+            type="file" 
+            id="fileInput" 
+            multiple 
+            accept="image/*,.pdf"
+            class="mb-4 w-full"
+        >
+        
+        <button 
+            onclick="processImages()" 
+            class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700"
+        >
+            Extraer Datos y Descargar Excel
+        </button>
+        
+        <div id="status" class="mt-4"></div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = 'https://TU-N8N-REAL.com/webhook/extract-to-excel';
+        
+        async function processImages() {
+            const fileInput = document.getElementById('fileInput');
+            const status = document.getElementById('status');
+            const files = fileInput.files;
+            
+            if (files.length === 0) {
+                status.innerHTML = '<p class="text-red-600">Por favor selecciona al menos una imagen</p>';
+                return;
+            }
+            
+            status.innerHTML = '<p class="text-blue-600">⏳ Procesando con Claude AI...</p>';
+            
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append(`file${i}`, files[i]);
+            }
+            
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `datos_extraidos_${Date.now()}.csv`;
+                    a.click();
+                    
+                    status.innerHTML = '<p class="text-green-600">✅ ¡Datos extraídos exitosamente!</p>';
+                } else {
+                    throw new Error('Error al procesar');
+                }
+            } catch (error) {
+                status.innerHTML = `<p class="text-red-600">❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
